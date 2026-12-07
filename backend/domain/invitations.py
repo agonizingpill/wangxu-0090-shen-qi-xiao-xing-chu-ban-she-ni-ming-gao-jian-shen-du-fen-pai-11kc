@@ -26,6 +26,12 @@ def open_offer(conn, paper, offer, actor):
     catalog.manuscript(conn,paper,lock=True)
     reader=catalog.reader(conn,offer.reader,lock=True)
     eligibility.require(conn,paper,reader,offer.screening)
+    follow_ups=conn.execute(
+        "SELECT count(*) AS n FROM invitations WHERE manuscript=%s AND id>"
+        "(SELECT min(id) FROM invitations WHERE manuscript=%s AND stage='declined')",
+        (paper,paper)).fetchone()["n"]
+    if follow_ups>=1:
+        raise DomainError(409,"This cycle allows a single follow-up invitation after a decline")
     busy=conn.execute("SELECT count(*) AS n FROM invitations WHERE reader=%s AND stage IN('sent','accepted','scheduled')",
                       (offer.reader,)).fetchone()["n"]
     if busy>=reader["capacity"]:

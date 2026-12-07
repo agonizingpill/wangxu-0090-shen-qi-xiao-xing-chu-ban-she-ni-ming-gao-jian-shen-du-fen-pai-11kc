@@ -21,6 +21,8 @@ docker compose down -v --remove-orphans
 
 模型以匿名摘要 2–3 字符 TF-IDF 做多项式朴素贝叶斯，至少两种主题各 7 条。只建议主题匹配，不决定录用结果。发行排班还需独立审批、已接受的回执和仍然有效的回避检查。输入和机构均为演示数据。枚举见迁移 020、`domain/catalog.py` 和 `domain/invitations.py`，许可证见 LICENSE。
 
+主审推荐 `POST /manuscripts/{code}/recommendations` 以某次主题审读为据：同机构与已登记回避者不得入候选，做过同类签发者优先，无签发记录的新人仍留在候补，本周期已拒邀者不重复推荐。推荐与依据（签发编号、拒收回执、排除原因、剩余补发次数）一次写入不再更改，重试同一稿返回原推荐，可用 `GET /manuscripts/{code}/recommendation`、`GET /schedules/{docket}` 与 `GET /invitations/{id}` 回查签发稿和拒邀记录。拒邀后本周期只允许补发一次邀约，已收回复不会被删除。
+
 ## 目录结构
 
 ```text
@@ -39,9 +41,10 @@ docker compose down -v --remove-orphans
 │   │   ├── topic_model.py   从匿名摘要提取主题以筛选审读方向
 │   │   ├── eligibility.py   校验机构、合作冲突及席位条件
 │   │   ├── schedule.py      按实际邀请答复签发匿名审读排班
+│   │   ├── recommend.py     依据同类签发与邀约回执预排主审和候补
 │   │   ├── tasks.py         为 worker 注册本项目的异步任务
 │   │   └── seed.py          准备业务演示数据
-│   ├── migrations/          按编号执行的 PostgreSQL 迁移，覆盖匿名稿件、邀请和审读排班
+│   ├── migrations/          按编号执行的 PostgreSQL 迁移，覆盖匿名稿件、邀请、审读排班和主审推荐
 │   │   └── 001_core.sql     创建账号、审计事件和任务队列表
 │   └── scripts/             演示环境初始化命令
 │       └── seed_demo.py     初始化演示账号并导入业务样例

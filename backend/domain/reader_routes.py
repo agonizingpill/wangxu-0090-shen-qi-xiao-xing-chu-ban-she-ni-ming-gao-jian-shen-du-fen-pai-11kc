@@ -25,6 +25,12 @@ def invite(code:str,body:invitations.Offer,actor=Depends(allow("operator","admin
         return invitations.open_offer(conn,code,body,actor["username"])
 
 
+@router.get("/invitations/{ident}")
+def invitation(ident:int,_actor=Depends(allow("operator","admin"))):
+    with transaction() as conn:
+        return invitations.get(conn,ident)
+
+
 @router.post("/invitations/{ident}/reply")
 def response(ident:int,body:invitations.Response,_actor=Depends(allow("operator","admin"))):
     with transaction() as conn:
